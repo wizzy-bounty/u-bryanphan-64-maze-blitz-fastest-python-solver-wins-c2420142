@@ -5,23 +5,23 @@ _TABLE = bytes.maketrans(b".#SE", b"1011")
 
 
 def solve(data):
-    toks = data.split()
-    t = int(toks[0])
+    tokens = data.split()
+    t = int(tokens[0])
     answers = []
     append = answers.append
     i = 1
     for _ in range(t):
-        rows = int(toks[i])
-        cols = int(toks[i + 1])
+        rows = int(tokens[i])
+        cols = int(tokens[i + 1])
         i += 2
         width = cols + 2
-        open_mask = 0
+        open_cells = 0
         start = -1
         target = -1
         for r in range(rows):
-            row = toks[i]
+            row = tokens[i]
             i += 1
-            open_mask |= int(row.translate(_TABLE), 2) << (r * width + 1)
+            open_cells |= int(row.translate(_TABLE), 2) << (r * width + 1)
             c = row.find(83)  # 'S'
             if c >= 0:
                 start = r * width + cols - c
@@ -32,8 +32,8 @@ def solve(data):
         # with a few C-level shifts/ands. The padded width leaves a zero
         # border column on both sides, so horizontal shifts never wrap.
         frontier = 1 << start
-        target_bit = 1 << target
-        unvisited = open_mask & ~frontier
+        goal_bit = 1 << target
+        unvisited = open_cells & ~frontier
         steps = 0
         answer = -1
         while frontier:
@@ -44,7 +44,7 @@ def solve(data):
                 | (frontier >> width)
             ) & unvisited
             steps += 1
-            if frontier & target_bit:
+            if frontier & goal_bit:
                 answer = steps
                 break
             unvisited ^= frontier
