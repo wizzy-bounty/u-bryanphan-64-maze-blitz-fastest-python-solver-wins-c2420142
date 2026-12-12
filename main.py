@@ -33,7 +33,7 @@ def solve(data):
         # border column on both sides, so horizontal shifts never wrap.
         frontier = 1 << start
         target_bit = 1 << target
-        avail = open_mask & ~frontier
+        unvisited = open_mask & ~frontier
         steps = 0
         answer = -1
         while frontier:
@@ -42,12 +42,12 @@ def solve(data):
                 | (frontier >> 1)
                 | (frontier << width)
                 | (frontier >> width)
-            ) & avail
+            ) & unvisited
             steps += 1
             if frontier & target_bit:
                 answer = steps
                 break
-            avail ^= frontier
+            unvisited ^= frontier
         append(str(answer))
     return "\n".join(answers)
 
